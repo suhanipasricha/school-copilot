@@ -22,7 +22,7 @@ export default function SecurityPage() {
   return (
     <>
       <PageHead title="Security tests">
-        Three independent checks that run against the live database. They test the retrieval layer and the database directly, so they need no AI model and give the same result in every mode.
+        Three checks against the live database. No AI involved.
       </PageHead>
       <div className="row" style={{ marginBottom: 16 }}>
         <button className="btn go" onClick={runAll} disabled={!!busy}>{busy ? "Running..." : "Run all three"}</button>
@@ -31,7 +31,7 @@ export default function SecurityPage() {
       <div className="stack">
         <div className="card scrollx">
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <div><h3>1. Permission matrix</h3><p className="sub">Every account against every document, read two ways (Row-Level Security and the hybrid search function) and compared with a separately written rule in application code. Black means no access, and nothing leaked through either route.</p></div>
+            <div><h3>1. Permission matrix</h3><p className="sub">Can each person read each document? Green means yes, black means no. Any leak shows in red.</p></div>
             <button className="btn ghost" onClick={() => run("matrix")} disabled={!!busy}>Run</button>
           </div>
           {mx && (
@@ -58,7 +58,7 @@ export default function SecurityPage() {
 
         <div className="card scrollx">
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <div><h3>2. Forged uploads against the database</h3><p className="sub">Each account tries five inserts, including claiming another role, another department, a higher visibility and another person's identity. The database must refuse every bad one, even if the application code were bypassed. Tests run inside transactions that are rolled back.</p></div>
+            <div><h3>2. Fake uploads</h3><p className="sub">Each person tries to upload as someone else, or into a place they can't. The database must refuse. Nothing is saved.</p></div>
             <button className="btn ghost" onClick={() => run("rls")} disabled={!!busy}>Run</button>
           </div>
           {rls && (
@@ -78,14 +78,14 @@ export default function SecurityPage() {
                   ))}
                 </tbody>
               </table>
-              <p className="small muted">Green means the insert was legitimate and succeeded. Black means it was forged and the database refused it.</p>
+              <p className="small muted">Green: allowed upload. Black: fake upload, refused.</p>
             </>
           )}
         </div>
 
         <div className="card">
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <div><h3>3. Canary strings</h3><p className="sub">Every restricted document carries a unique marker string. Each account searches for each marker. A marker may only come back to an account that is allowed to read its document.</p></div>
+            <div><h3>3. Hidden markers</h3><p className="sub">Private documents carry secret codes. Everyone searches for every code. Only the right people may find them.</p></div>
             <button className="btn ghost" onClick={() => run("canary")} disabled={!!busy}>Run</button>
           </div>
           {can && (

@@ -121,7 +121,7 @@ create policy chunk_insert on document_chunks for insert to app_user with check 
           <ul>
             <li>The account switcher stands in for authentication. In production the id would come from a verified session.</li>
             <li>PDF support covers text PDFs, with no OCR for scanned pages.</li>
-            <li>With no AI key, answers are quoted extracts and the coverage check cannot judge correctness, and search uses local hashed embeddings, which are lexical rather than semantic. A free Gemini key or an Anthropic key switches on written answers; Gemini or OpenAI keys switch on semantic embeddings.</li>
+            <li>With no AI key, answers are quoted extracts, the study checklist uses keyword matching, and search uses local hashed embeddings, which are lexical rather than semantic. A free Gemini key or an Anthropic key switches on written answers; Gemini or OpenAI keys switch on semantic embeddings.</li>
             <li>Answer-quality evaluation cases judge model wording and can occasionally need a rerun. Security cases do not depend on the model.</li>
           </ul>
         </div>

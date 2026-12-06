@@ -10,8 +10,7 @@ export async function GET(req: NextRequest) {
     const docs = await withUser(user.id, async (c) => {
       const r = await c.query(
         `select doc_id, max(title) title, max(category) category, max(access_level) access_level, max(department) department,
-                max(doc_status) doc_status, max(uploaded_by) uploaded_by, max(supersedes) supersedes, max(created_at) created_at,
-                bool_or('injection_suspected' = any(risk_flags)) flagged, count(*)::int chunks, sum(length(content))::int chars
+                max(doc_status) doc_status, max(uploaded_by) uploaded_by, max(created_at) created_at
          from document_chunks group by doc_id order by max(title)`);
       return r.rows;
     });

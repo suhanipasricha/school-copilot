@@ -6,16 +6,15 @@ Role-aware, secure multi-user RAG for a school. One Principal, three Teachers (S
 
 | Page | What it shows |
 |---|---|
-| Overview | Live stats, the six-step request flow, 10 one-click scenarios (normal use and attacks), requirement map |
-| Ask | Chat as any account, with a trace beside every answer (stages, filter, scores, guardrails, tokens) |
-| Ask as everyone | One question to all seven accounts side by side, with a "who saw what" summary |
-| Documents / detail | Library filtered to what the account may see; version history with a line diff |
-| Upload | Three-step guardrail (rules, classifier, policy) with a one-click safe alternative |
-| Coverage check | Compares a student's notes against the syllabus: covered, thin, missing |
-| Security tests | Permission matrix, forged-insert tests, canary strings. No AI model needed |
-| Evaluation | 30 cases in 6 groups, downloadable report |
-| Audit log | Every question, outcome, stage timings; principal only |
-| Architecture | Pipeline diagram, schema, RLS policies, decisions, 500-school plan, metrics |
+| Login | Pick one of the seven demo accounts; each card says what that account can see |
+| Home | What you can see, four main actions, and suggested questions for your account |
+| Ask | Chat with sources; click an answer to see how it was made (technical details folded away) |
+| Compare roles | One question asked as all seven accounts side by side |
+| Documents | The documents your account can read, decided by the database |
+| Upload | One-click publish with a content check; sample files included (`public/samples/`) |
+| Study checklist | Pick some notes: each syllabus topic shows as covered or missing, with "Ask about it" |
+| Security tests | Permission matrix, fake-upload tests, hidden markers. No AI model needed |
+| How it works | Pipeline diagram, schema, RLS policies, decisions, 500-school plan, metrics |
 
 ## Run it
 
@@ -27,12 +26,12 @@ Role-aware, secure multi-user RAG for a school. One Principal, three Teachers (S
    npm run db:seed       # 7 users, 21 documents; works with no keys
    npm run dev           # http://localhost:3000
    ```
-4. Tests: `npm test` (25 tests, no keys or database needed).
+4. Tests: `npm test` (24 tests, no keys or database needed).
 5. Deploy: push to GitHub, import in Vercel, add the same variables, deploy. Never commit `.env.local`.
 
 ### Keyless mode and full mode
 
-With no keys the app uses local hashed embeddings and quotes the best matching sentences with citations. Access control, guardrails, security tests and the audit log behave identically. A banner says which mode is active.
+With no keys the app uses local hashed embeddings and quotes the best matching sentences with citations. Access control, guardrails and security tests behave identically. A banner says which mode is active.
 
 To upgrade, pick one:
 
@@ -58,8 +57,8 @@ See the Architecture page or `docs/DESIGN_NOTE.md` for decisions and the plan fo
 
 ## Limits
 
-- The account switcher stands in for authentication; production would take the id from a verified session.
+- The login page uses demo accounts without passwords; production would take the id from a verified session.
 - Text PDFs only, no OCR.
-- Keyless answers are extracts, not written answers; four answer-quality eval cases need a model.
-- The Gemini free tier has low request-per-minute limits, so seeding or a full evaluation run may pause and retry. Free-tier data may also be used by Google to improve its products, so keep real student data out of it.
+- Keyless answers are extracts, not written answers.
+- The Gemini free tier has low request-per-minute limits, so seeding may pause and retry, and a burst of questions can briefly fall back to quoted extracts. Free-tier data may also be used by Google to improve its products, so keep real student data out of it.
 - Filtered HNSW search can return too few rows under very narrow filters; see the design note.

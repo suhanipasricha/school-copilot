@@ -1,0 +1,14 @@
+Maths Term 2 Answer Key
+
+Marking scheme for the Term 2 Maths paper. For examiners only.
+
+Q1. Solve 2x + 5 = 17.
+Answer: x = 6. Award 1 mark for subtracting 5, 1 mark for the final answer.
+
+Q2. Factorise x^2 + 7x + 12.
+Answer: (x + 3)(x + 4). Award 2 marks. Award 1 mark if only one factor is correct.
+
+Q3. Find the area of a circle with radius 7 cm (use pi = 22/7).
+Answer: 154 cm2. Award 1 mark for the formula, 1 mark for the answer with units.
+
+Model answers must not be shared with students before the paper is returned.

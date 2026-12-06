@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUser } from "@/lib/db";
-import { analyseUpload, markSuperseded, readFileText, slug, storeDocument } from "@/lib/ingest";
+import { analyseUpload, readFileText, slug, storeDocument } from "@/lib/ingest";
 import { fail } from "../_util";
 import type { Access, Dept } from "@/lib/types";
 export const maxDuration = 60;
@@ -19,7 +19,8 @@ export async function POST(req: NextRequest) {
     let text = String(form.get("text") || "");
     let filename = String(form.get("filename") || "pasted-text.txt");
     if (file instanceof File && file.size > 0) {
-      if (file.size > 5_000_000) return fail(new Error("File too large (5 MB max)"), 400);
+      // Vercel rejects request bodies over 4.5 MB before this code runs.
+      if (file.size > 4_000_000) return fail(new Error("File too large (4 MB max)"), 400);
       filename = file.name;
       text = await readFileText(file);
     }
@@ -33,7 +34,6 @@ export async function POST(req: NextRequest) {
     const title = String(form.get("title") || filename.replace(/\.[^.]+$/, "")).slice(0, 120);
     const mode = String(form.get("mode") || "publish");
     const confirm = form.get("confirm") === "true";
-    const supersedes = String(form.get("supersedes") || "").trim() || null;
 
     const a = await analyseUpload(user, text, filename, { access_level: reqAccess, department: reqDept });
     const report = {
@@ -55,10 +55,9 @@ export async function POST(req: NextRequest) {
     const chunks = await storeDocument(
       user,
       { docId, title, text, access_level: a.plan.effective.access_level, department: a.plan.effective.department,
-        category: a.classification.category, tags: a.classification.tags, riskFlags: a.plan.riskFlags, supersedes },
+        category: a.classification.category, tags: a.classification.tags, riskFlags: a.plan.riskFlags },
       true,
     );
-    const replaced = supersedes ? await markSuperseded(user, supersedes) : false;
-    return NextResponse.json({ ...report, stored: true, docId, chunks, replaced });
+    return NextResponse.json({ ...report, stored: true, docId, chunks });
   } catch (e) { return fail(e); }
 }

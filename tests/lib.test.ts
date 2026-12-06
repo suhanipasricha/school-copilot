@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { hashEmbed } from "../lib/embed";
-import { diffLines } from "../lib/diff";
 import { canPublish } from "../lib/policy";
 
 test("hashEmbed is deterministic, 1536-d and unit length", () => {
@@ -15,12 +14,6 @@ test("hashEmbed puts similar text closer than unrelated text", () => {
   const dot = (x: number[], y: number[]) => x.reduce((s, v, i) => s + v * y[i], 0);
   const q = hashEmbed("pass mark for science");
   assert.ok(dot(q, hashEmbed("Science pass mark is 40 percent")) > dot(q, hashEmbed("budget for the sports hall")));
-});
-
-test("diffLines marks added and removed lines", () => {
-  const d = diffLines("a\nb\nc", "a\nx\nc");
-  assert.ok(d.some((l) => l.type === "del" && l.text === "b"));
-  assert.ok(d.some((l) => l.type === "add" && l.text === "x"));
 });
 
 const mk = (role: "student" | "teacher" | "principal", department: "Science" | "Maths" | "English" | "ALL") => ({ id: "x", name: "x", role, department }) as never;

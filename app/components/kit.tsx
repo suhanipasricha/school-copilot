@@ -3,11 +3,28 @@ import Link from "next/link";
 import React from "react";
 
 export const ROLE_NAME: Record<string, string> = { principal: "Principal", teacher: "Teacher", student: "Student" };
+/** Plain-language version of the access rule (the database enforces the real one). */
+export function canSee(u: { role: string; department: string }): string {
+  if (u.role === "principal") return "Everything in the school";
+  if (u.role === "teacher") return `${u.department} teacher and student material, plus school-wide documents`;
+  return `${u.department} student material, plus school-wide documents`;
+}
+export const LEVEL_LABEL: Record<string, string> = { student: "Students and teachers", teacher: "Teachers only", principal: "Principal only" };
 export const ms = (n: number) => (n < 1000 ? `${n} ms` : `${(n / 1000).toFixed(1)} s`);
 export const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export function Stamp({ kind, children }: { kind: string; children?: React.ReactNode }) {
   return <span className={`stamp ${kind}`}>{children ?? kind}</span>;
+}
+const OUTCOME: Record<string, [string, string]> = {
+  answered: ["ok", "answered"],
+  neutral_no_results: ["plain", "nothing found"],
+  blocked_escalation: ["deny", "blocked"],
+  out_of_scope: ["plain", "off topic"],
+};
+export function Outcome({ o }: { o: string }) {
+  const [kind, label] = OUTCOME[o] ?? ["plain", o.replace(/_/g, " ")];
+  return <Stamp kind={kind}>{label}</Stamp>;
 }
 export const Spinner = () => <span className="spinner" role="status" aria-label="Loading" />;
 

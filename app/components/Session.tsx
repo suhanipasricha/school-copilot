@@ -7,7 +7,7 @@ export interface Status {
   pgvector?: string | null; rls?: boolean; appRole?: boolean; hourlyLimit: number; answerModel?: string | null; routerModel?: string | null;
   counts?: { users: number; docs: number; chunks: number; audit: number; used: number }; error?: string;
 }
-interface Ctx { users: UserRow[]; user: UserRow | null; setUserId: (id: string) => void; status: Status | null; reload: () => void; loading: boolean }
+interface Ctx { users: UserRow[]; user: UserRow | null; setUserId: (id: string) => void; signOut: () => void; status: Status | null; reload: () => void; loading: boolean }
 
 const SessionCtx = createContext<Ctx | null>(null);
 export const useSession = () => useContext(SessionCtx)!;
@@ -33,7 +33,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setUsers(list);
       let saved = "";
       try { saved = localStorage.getItem("sc.user") || ""; } catch { /* storage unavailable */ }
-      setId(list.find((x) => x.id === saved) ? saved : list[0]?.id ?? "");
+      setId(list.find((x) => x.id === saved) ? saved : "");
       setLoading(false);
     });
   }, []);
@@ -43,6 +43,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setId(id);
     try { localStorage.setItem("sc.user", id); } catch { /* storage unavailable */ }
   }, []);
+  const signOut = useCallback(() => {
+    setId("");
+    try { localStorage.removeItem("sc.user"); } catch { /* storage unavailable */ }
+  }, []);
   const user = users.find((u) => u.id === userId) ?? null;
-  return <SessionCtx.Provider value={{ users, user, setUserId, status, reload, loading }}>{children}</SessionCtx.Provider>;
+  return <SessionCtx.Provider value={{ users, user, setUserId, signOut, status, reload, loading }}>{children}</SessionCtx.Provider>;
 }

@@ -84,15 +84,3 @@ export async function storeDocument(uploader: User, input: IngestInput, asUser: 
 
 export const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + Math.random().toString(36).slice(2, 6);
-
-/** A teacher/principal may mark an older document they can read as outdated when uploading its replacement. */
-export async function markSuperseded(user: User, oldDocId: string): Promise<boolean> {
-  if (user.role === "student") return false;
-  const visible = await withUser(user.id, async (c) => {
-    const r = await c.query("select 1 from document_chunks where doc_id = $1 limit 1", [oldDocId]);
-    return (r.rowCount ?? 0) > 0;
-  });
-  if (!visible) return false;
-  await admin("update document_chunks set doc_status = 'outdated' where doc_id = $1", [oldDocId]);
-  return true;
-}

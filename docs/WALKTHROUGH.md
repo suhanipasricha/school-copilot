@@ -14,11 +14,11 @@
 
 **Q: What would you do next?** Real authentication, tenant_id with partitioning, a labelled retrieval benchmark, streaming answers, OCR for scanned PDFs.
 
-**Q: How did you test it?** 23 key-free unit tests, a permission matrix (every user x every document, two ways), 30 eval cases including red-team cases. I also ran the SQL against a local Postgres with pgvector to confirm RLS rejects spoofed inserts.
+**Q: How did you test it?** 24 key-free unit tests, a permission matrix (every user x every document, two ways), fake-upload tests and hidden-marker (canary) tests on the Security tests page. I also ran the SQL against a local Postgres with pgvector to confirm RLS rejects spoofed inserts.
 
 
 **Q: What happens with no API keys?** The app falls back to local hashed embeddings and quoted extracts, and says so in a banner. Security tests do not use a model at all, so they give the same result in every mode.
 
-**Q: What is the audit log for?** Every question is stored with outcome, guardrails fired and stage timings. It also drives an hourly rate limit, so a public URL cannot burn through credits.
+**Q: What is the audit log for?** Every question is stored in the audit_log table with outcome, guardrails fired and stage timings. It drives an hourly rate limit, so a public URL cannot burn through credits. There is no page for it in the app.
 
-**Q: Which page would you show first?** Overview, then run the red-team scenario, open its trace, then Security tests.
+**Q: Which page would you show first?** Login (each card says what that account can see), then as Aarav ask the last suggested question, open "How this answer was made", then Compare roles, then Security tests.

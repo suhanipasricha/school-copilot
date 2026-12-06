@@ -12,6 +12,6 @@
 
 **Metrics before trusting it with real data.** Leakage canary pass rate (target 100%, alert on any), permission-matrix mismatches in CI on every deploy, refusal rate and its split between true no-answer and wrong refusals, groundedness (share of claims supported by a cited chunk), citation validity, retrieval hit rate on a labelled question set, injection-scanner flags per week, p95 latency and cost per answer, and audit-log review of blocked escalation attempts.
 
-**Verification.** Beyond unit tests, the app ships its own checks: a permission matrix (every account against every document, read two ways and compared with an independent rule), forged-insert tests rolled back inside transactions, canary strings that must never reach an unauthorised account, and 30 evaluation cases. A keyless mode (local hashed embeddings, quoted extracts) keeps all of these runnable without credentials.
+**Verification.** Beyond unit tests, the app ships its own checks: a permission matrix (every account against every document, read two ways and compared with an independent rule), forged-insert tests rolled back inside transactions, and canary strings that must never reach an unauthorised account. A keyless mode (local hashed embeddings, quoted extracts) keeps all of these runnable without credentials.
 
 **Process.** I used Claude as a coding assistant. [Edit this paragraph into your own words: what you reviewed, what you changed, and what you would do differently.]
