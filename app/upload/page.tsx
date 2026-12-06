@@ -48,7 +48,7 @@ export default function UploadPage() {
     if (file && file.size > MAX_BYTES) return setErr("File is too big (4 MB max).");
     setBusy(true); setErr("");
     const f = new FormData();
-    f.set("userId", user.id); if (file) f.set("file", file);
+    if (file) f.set("file", file);
     f.set("text", text); f.set("title", title); f.set("mode", "publish");
     f.set("access_level", over.access ?? access); f.set("department", dept);
     if (over.confirm) f.set("confirm", "true");

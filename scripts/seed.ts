@@ -1,4 +1,6 @@
 import { SEED_DOCS, SEED_USERS } from "../data/seed";
+import { DEMO_PASSWORD } from "../data/demo";
+import { hashPassword } from "../lib/auth";
 import { admin, pool } from "../lib/db";
 import { scanInjection } from "../lib/guard";
 import { storeDocument } from "../lib/ingest";
@@ -22,8 +24,11 @@ async function main() {
   await admin("delete from document_chunks");
   await admin("delete from users");
   await admin("delete from audit_log");
-  for (const u of SEED_USERS) await admin("insert into users (id, name, role, department) values ($1,$2,$3,$4)", [u.id, u.name, u.role, u.department]);
-  console.log(`Seeded ${SEED_USERS.length} users.`);
+  for (const u of SEED_USERS) {
+    await admin("insert into users (id, name, role, department, email, password_hash) values ($1,$2,$3,$4,$5,$6)",
+      [u.id, u.name, u.role, u.department, u.email, hashPassword(DEMO_PASSWORD)]);
+  }
+  console.log(`Seeded ${SEED_USERS.length} users (demo password hashed with scrypt).`);
   for (const d of SEED_DOCS) {
     const uploader = SEED_USERS.find((u) => u.id === d.uploader)!;
     const inj = scanInjection(d.text);

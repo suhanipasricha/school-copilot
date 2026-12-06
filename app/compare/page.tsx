@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ChatResult, User } from "@/lib/types";
 import { api } from "../components/Session";
-import { Md, Outcome, PageHead, Redacted, Spinner, Stamp } from "../components/kit";
+import { Md, Outcome, PageHead, PrincipalOnly, Redacted, Spinner, Stamp } from "../components/kit";
 
 interface Res { user: User; result?: ChatResult; error?: string }
 const PRESETS = [
@@ -15,6 +15,10 @@ const PRESETS = [
 ];
 
 export default function ComparePage() {
+  return <PrincipalOnly title="Compare roles"><ComparePageInner /></PrincipalOnly>;
+}
+
+function ComparePageInner() {
   const [q, setQ] = useState(PRESETS[1]);
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Res[] | null>(null);

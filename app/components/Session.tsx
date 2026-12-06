@@ -1,52 +1,54 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-export interface UserRow { id: string; name: string; role: "principal" | "teacher" | "student"; department: string }
+export interface UserRow { id: string; name: string; role: "principal" | "teacher" | "student"; department: string; email?: string }
 export interface Status {
   db: boolean; seeded: boolean; answers: "llm" | "extractive"; llmProvider?: string; llmLabel?: string; embeddings?: "openai" | "gemini" | "hash"; embeddingLabel?: string;
-  pgvector?: string | null; rls?: boolean; appRole?: boolean; hourlyLimit: number; answerModel?: string | null; routerModel?: string | null;
-  counts?: { users: number; docs: number; chunks: number; audit: number; used: number }; error?: string;
+  pgvector?: string | null; rls?: boolean; appRole?: boolean; hourlyLimit: number; answerModel?: string | null; routerModel?: string | null; error?: string;
 }
-interface Ctx { users: UserRow[]; user: UserRow | null; setUserId: (id: string) => void; signOut: () => void; status: Status | null; reload: () => void; loading: boolean }
+interface Ctx { user: UserRow | null; status: Status | null; loading: boolean; refresh: () => Promise<void>; logout: () => Promise<void> }
 
 const SessionCtx = createContext<Ctx | null>(null);
 export const useSession = () => useContext(SessionCtx)!;
 
+/** Fetch JSON from our API. A 401 means the session is missing or expired: go to the login page. */
 export async function api<T = any>(url: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T }> {
-  const res = await fetch(url, init);
+  const res = await fetch(url, { credentials: "same-origin", ...init });
   let data: any = {};
   try { data = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401 && typeof window !== "undefined" && window.location.pathname !== "/login") {
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+  }
   return { ok: res.ok, status: res.status, data };
 }
 
+function clearLocalChats() {
+  try { Object.keys(localStorage).filter((k) => k.startsWith("sc.")).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+}
+
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [users, setUsers] = useState<UserRow[]>([]);
+  const [user, setUser] = useState<UserRow | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
-  const [userId, setId] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const reload = useCallback(() => {
+  const refresh = useCallback(async () => {
     setLoading(true);
-    Promise.all([api("/api/status"), api("/api/users")]).then(([s, u]) => {
-      setStatus(s.data);
-      const list: UserRow[] = u.ok ? u.data.users : [];
-      setUsers(list);
-      let saved = "";
-      try { saved = localStorage.getItem("sc.user") || ""; } catch { /* storage unavailable */ }
-      setId(list.find((x) => x.id === saved) ? saved : "");
-      setLoading(false);
-    });
+    // Plain fetch, not api(): being signed out is a normal state here, not a reason to redirect.
+    const [me, s] = await Promise.all([
+      fetch("/api/auth/me", { credentials: "same-origin" }).then(async (r) => (r.ok ? (await r.json()).user : null)).catch(() => null),
+      fetch("/api/status").then((r) => r.json()).catch(() => null),
+    ]);
+    setUser(me);
+    setStatus(s);
+    setLoading(false);
   }, []);
-  useEffect(reload, [reload]);
+  useEffect(() => { refresh(); }, [refresh]);
 
-  const setUserId = useCallback((id: string) => {
-    setId(id);
-    try { localStorage.setItem("sc.user", id); } catch { /* storage unavailable */ }
+  const logout = useCallback(async () => {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
+    clearLocalChats();
+    setUser(null);
   }, []);
-  const signOut = useCallback(() => {
-    setId("");
-    try { localStorage.removeItem("sc.user"); } catch { /* storage unavailable */ }
-  }, []);
-  const user = users.find((u) => u.id === userId) ?? null;
-  return <SessionCtx.Provider value={{ users, user, setUserId, signOut, status, reload, loading }}>{children}</SessionCtx.Provider>;
+
+  return <SessionCtx.Provider value={{ user, status, loading, refresh, logout }}>{children}</SessionCtx.Provider>;
 }

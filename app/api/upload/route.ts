@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getUser } from "@/lib/db";
+import { requireUser } from "@/lib/session";
 import { analyseUpload, readFileText, slug, storeDocument } from "@/lib/ingest";
 import { fail } from "../_util";
 import type { Access, Dept } from "@/lib/types";
@@ -11,9 +11,8 @@ const DEPTS: Dept[] = ["Science", "Maths", "English", "ALL"];
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await requireUser(req);
     const form = await req.formData();
-    const user = await getUser(String(form.get("userId") || ""));
-    if (!user) return fail(new Error("Unknown user"), 404);
 
     const file = form.get("file");
     let text = String(form.get("text") || "");

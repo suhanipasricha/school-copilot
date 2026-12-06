@@ -22,7 +22,7 @@ export default function Home() {
       </header>
 
       <div className="actions">
-        {ACTIONS.map(([href, title, sub], i) => (
+        {ACTIONS.filter(([href]) => href !== "/compare" || user.role === "principal").map(([href, title, sub], i) => (
           <Link key={href} href={href} className={`action ${i === 0 ? "primary" : ""}`}><b>{title}</b><span>{sub}</span></Link>
         ))}
       </div>

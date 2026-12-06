@@ -1,9 +1,13 @@
 "use client";
 import { useState } from "react";
 import { api } from "../components/Session";
-import { PageHead, Spinner, Stamp } from "../components/kit";
+import { PageHead, PrincipalOnly, Spinner, Stamp } from "../components/kit";
 
 export default function SecurityPage() {
+  return <PrincipalOnly title="Security tests"><SecurityPageInner /></PrincipalOnly>;
+}
+
+function SecurityPageInner() {
   const [mx, setMx] = useState<any>(null);
   const [rls, setRls] = useState<any>(null);
   const [can, setCan] = useState<any>(null);

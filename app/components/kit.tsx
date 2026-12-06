@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import React from "react";
+import { useSession } from "./Session";
 
 export const ROLE_NAME: Record<string, string> = { principal: "Principal", teacher: "Teacher", student: "Student" };
 /** Plain-language version of the access rule (the database enforces the real one). */
@@ -25,6 +26,15 @@ const OUTCOME: Record<string, [string, string]> = {
 export function Outcome({ o }: { o: string }) {
   const [kind, label] = OUTCOME[o] ?? ["plain", o.replace(/_/g, " ")];
   return <Stamp kind={kind}>{label}</Stamp>;
+}
+/** Page-level guard for principal-only tools. The API enforces the same rule with a 403. */
+export function PrincipalOnly({ title, children }: { title: string; children: React.ReactNode }) {
+  const { user } = useSession();
+  if (!user) return <Spinner />;
+  if (user.role !== "principal") {
+    return <><PageHead title={title} /><div className="card"><Stamp kind="deny">principal only</Stamp><p className="muted" style={{ marginBottom: 0 }}>Only the principal can open this page.</p></div></>;
+  }
+  return <>{children}</>;
 }
 export const Spinner = () => <span className="spinner" role="status" aria-label="Loading" />;
 

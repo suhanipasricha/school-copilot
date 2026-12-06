@@ -42,7 +42,7 @@ function AskInner() {
     setTurns((t) => [...t, { role: "user", content: message }]);
     setInput("");
     setBusy(true);
-    const r = await api("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userId: user.id, message, history }) });
+    const r = await api("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, history }) });
     setBusy(false);
     if (!r.ok) return setTurns((t) => [...t, { role: "assistant", content: r.data.error || `Something went wrong (HTTP ${r.status || "no reply"}${r.status >= 500 || !r.status ? ": the server crashed or timed out; check the Vercel logs" : ""}). Try again.`, error: true }]);
     setTurns((t) => { const n = [...t, { role: "assistant" as const, content: r.data.answer, result: r.data }]; setSel(n.length - 1); return n; });

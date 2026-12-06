@@ -14,7 +14,7 @@ export default function DocumentPage() {
   useEffect(() => {
     if (!user) return;
     setD(null); setErr("");
-    api(`/api/docs/${id}?userId=${user.id}`).then((r) => (r.ok ? setD(r.data) : setErr(r.status === 404 ? "This document is not available to you." : r.data.error)));
+    api(`/api/docs/${encodeURIComponent(id)}`).then((r) => (r.ok ? setD(r.data) : setErr(r.status === 404 ? "This document is not available to you." : r.data.error)));
   }, [id, user?.id]);
 
   if (!user) return <Spinner />;

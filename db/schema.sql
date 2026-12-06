@@ -17,8 +17,11 @@ create table users (
   id          text primary key,
   name        text not null,
   role        text not null check (role in ('principal','teacher','student')),
-  department  text not null check (department in ('Science','Maths','English','ALL'))
+  department  text not null check (department in ('Science','Maths','English','ALL')),
+  email         text not null,
+  password_hash text            -- scrypt$N$r$p$salt$hash, never the plain password
 );
+create unique index users_email_key on users (lower(email));
 
 create table document_chunks (
   id             uuid primary key default gen_random_uuid(),

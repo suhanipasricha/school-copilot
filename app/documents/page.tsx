@@ -13,7 +13,7 @@ export default function DocumentsPage() {
   useEffect(() => {
     if (!user) return;
     setDocs(null); setErr("");
-    api(`/api/docs?userId=${user.id}`).then((r) => (r.ok ? setDocs(r.data.docs) : setErr(r.data.error || "Could not load documents")));
+    api("/api/docs").then((r) => (r.ok ? setDocs(r.data.docs) : setErr(r.data.error || "Could not load documents")));
   }, [user?.id]);
 
   if (!user) return <Spinner />;

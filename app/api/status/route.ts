@@ -22,7 +22,7 @@ export async function GET() {
     const provider = await getProvider();
     return NextResponse.json({
       ...base, db: true, pgvector: ext?.extversion ?? null, rls: !!rls?.rls, appRole: role.n > 0,
-      counts: c, seeded: c.users > 0 && c.docs > 0, embeddings: provider, embeddingLabel: providerLabel(provider),
+      seeded: c.users > 0 && c.docs > 0, embeddings: provider, embeddingLabel: providerLabel(provider),
     });
   } catch (e: any) {
     return NextResponse.json({ ...base, db: false, error: e.message, seeded: false });

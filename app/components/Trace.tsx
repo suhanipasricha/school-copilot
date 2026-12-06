@@ -38,7 +38,7 @@ export default function Trace({ trace: t }: { trace: T }) {
       <details className="more">
         <summary>Technical details</summary>
         <h4>Identity</h4>
-        <pre>{`${t.user.id} (${t.user.role}, ${t.user.department})\nread from the users table, never from the request`}</pre>
+        <pre>{`${t.user.id} (${t.user.role}, ${t.user.department})\nfrom the signed session cookie, role read from the users table`}</pre>
         {t.route && (
           <>
             <h4>Query routing ({t.route.source === "rules+llm" ? `rules + ${t.models.router}` : "rules"})</h4>

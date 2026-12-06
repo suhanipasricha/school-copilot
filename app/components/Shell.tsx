@@ -5,26 +5,27 @@ import { useEffect } from "react";
 import { SessionProvider, useSession } from "./Session";
 import { Spinner } from "./kit";
 
-const NAV: [string, string][] = [
-  ["/", "Home"],
-  ["/ask", "Ask"],
-  ["/compare", "Compare roles"],
-  ["/documents", "Documents"],
-  ["/upload", "Upload"],
-  ["/checklist", "Study checklist"],
-  ["/security", "Security tests"],
-  ["/architecture", "How it works"],
+// [href, label, principal only]
+const NAV: [string, string, boolean][] = [
+  ["/", "Home", false],
+  ["/ask", "Ask", false],
+  ["/compare", "Compare roles", true],
+  ["/documents", "Documents", false],
+  ["/upload", "Upload", false],
+  ["/checklist", "Study checklist", false],
+  ["/security", "Security tests", true],
+  ["/architecture", "How it works", false],
 ];
 
 function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { user, signOut, status, loading } = useSession();
+  const { user, logout, status, loading } = useSession();
   const onLogin = path === "/login";
 
   useEffect(() => {
-    if (!loading && !user && !onLogin) router.replace("/login");
-  }, [loading, user, onLogin, router]);
+    if (!loading && !user && !onLogin) router.replace(`/login?next=${encodeURIComponent(path)}`);
+  }, [loading, user, onLogin, router, path]);
 
   if (onLogin) return <>{children}</>;
   if (!user) return <div className="main"><Spinner /></div>;
@@ -35,7 +36,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       <aside className="rail">
         <Link href="/" className="brand"><b>School Copilot</b><span>Answers only from what you may see</span></Link>
         <nav className="navgrp" aria-label="Pages">
-          {NAV.map(([href, label]) => (
+          {NAV.filter(([, , principalOnly]) => !principalOnly || user.role === "principal").map(([href, label]) => (
             <Link key={href} href={href} className={`navlink ${path === href || (href !== "/" && path.startsWith(href)) ? "active" : ""}`}>{label}</Link>
           ))}
         </nav>
@@ -45,7 +46,7 @@ function Frame({ children }: { children: React.ReactNode }) {
             <i className={user.role} />
             <span><b>{user.name}</b><span>{user.role}{user.department !== "ALL" ? `, ${user.department}` : ""}</span></span>
           </div>
-          <button className="btn ghost sm onrail" onClick={() => { signOut(); router.push("/login"); }}>Switch account</button>
+          <button className="btn ghost sm onrail" onClick={async () => { await logout(); router.replace("/login"); }}>Log out</button>
         </div>
         <div className="railstat" aria-label="System status">
           <div><span className={led(status?.db)} />Database {status?.db ? "connected" : "offline"}</div>

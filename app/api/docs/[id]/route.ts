@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getUser, withUser } from "@/lib/db";
+import { withUser } from "@/lib/db";
+import { requireUser } from "@/lib/session";
 import { fail } from "../../_util";
 export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = await getUser(req.nextUrl.searchParams.get("userId") || "");
-    if (!user) return fail(new Error("Unknown user"), 404);
+    const user = await requireUser(req);
     const out = await withUser(user.id, async (c) => {
       const ch = await c.query(
         `select chunk_index, heading, content, title, category, tags, access_level, department, uploaded_by, created_at

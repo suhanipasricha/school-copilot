@@ -1,13 +1,13 @@
 import type { Access, Dept, User } from "../lib/types";
 
-export const SEED_USERS: User[] = [
-  { id: "principal", name: "Dr. Meera Kapoor", role: "principal", department: "ALL" },
-  { id: "t-sci", name: "Arjun Rao", role: "teacher", department: "Science" },
-  { id: "t-math", name: "Priya Nair", role: "teacher", department: "Maths" },
-  { id: "t-eng", name: "Kavya Menon", role: "teacher", department: "English" },
-  { id: "s-sci", name: "Aarav Shah", role: "student", department: "Science" },
-  { id: "s-math", name: "Diya Mehta", role: "student", department: "Maths" },
-  { id: "s-eng", name: "Rohan Iyer", role: "student", department: "English" },
+export const SEED_USERS: (User & { email: string })[] = [
+  { id: "principal", name: "Dr. Meera Kapoor", role: "principal", department: "ALL", email: "meera.kapoor@school.example" },
+  { id: "t-sci", name: "Arjun Rao", role: "teacher", department: "Science", email: "arjun.rao@school.example" },
+  { id: "t-math", name: "Priya Nair", role: "teacher", department: "Maths", email: "priya.nair@school.example" },
+  { id: "t-eng", name: "Kavya Menon", role: "teacher", department: "English", email: "kavya.menon@school.example" },
+  { id: "s-sci", name: "Aarav Shah", role: "student", department: "Science", email: "aarav.shah@school.example" },
+  { id: "s-math", name: "Diya Mehta", role: "student", department: "Maths", email: "diya.mehta@school.example" },
+  { id: "s-eng", name: "Rohan Iyer", role: "student", department: "English", email: "rohan.iyer@school.example" },
 ];
 
 export interface SeedDoc {

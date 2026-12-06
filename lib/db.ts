@@ -50,9 +50,9 @@ export async function getUser(id: string): Promise<User | null> {
   return rows[0] ?? null;
 }
 
-export async function listUsers(): Promise<User[]> {
-  return admin<User>(
-    "select id, name, role, department from users order by case role when 'principal' then 0 when 'teacher' then 1 else 2 end, department",
+export async function listUsers(): Promise<(User & { email: string })[]> {
+  return admin<User & { email: string }>(
+    "select id, name, role, department, email from users order by case role when 'principal' then 0 when 'teacher' then 1 else 2 end, department",
   );
 }
 

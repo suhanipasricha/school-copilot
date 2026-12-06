@@ -17,7 +17,7 @@ function ChecklistInner() {
   useEffect(() => {
     if (!user) return;
     setRes(null); setErr(""); setDocs(null);
-    api(`/api/docs?userId=${user.id}`).then((r) => {
+    api("/api/docs").then((r) => {
       if (!r.ok) return setErr(r.data.error || "Could not load documents");
       setDocs(r.data.docs);
       const wanted = params.get("notes");
@@ -35,7 +35,7 @@ function ChecklistInner() {
   async function run() {
     if (!user || !picked || !syllabus) return;
     setBusy(true); setErr(""); setRes(null);
-    const r = await api("/api/coverage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userId: user.id, syllabusId: syllabus.doc_id, notesId: picked.doc_id }) });
+    const r = await api("/api/coverage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ syllabusId: syllabus.doc_id, notesId: picked.doc_id }) });
     setBusy(false);
     if (r.ok) setRes(r.data); else setErr(r.data.error || "Check failed");
   }
